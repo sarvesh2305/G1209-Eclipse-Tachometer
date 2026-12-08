@@ -1,0 +1,12 @@
+{
+  "name": "rooftop-sprint",
+  "version": "1.0.0",
+  "description": "ROOFTOP SPRINT - 3D Endless Rooftop Parkour Racing Game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

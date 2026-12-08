@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ROOFTOP SPRINT — 3D Neon Parkour Runner</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="speed-vignette"></div>
+  </div>
+
+  <!-- LOADING SCREEN -->
+  <section id="loading-screen" class="overlay active">
+    <div class="loading-card">
+      <div class="brand-badge">CYBER PARKOUR 3D</div>
+      <h1 class="game-title">ROOFTOP <span>SPRINT</span></h1>
+      <p class="loading-subtitle" id="loading-status">Initializing 3D Skyline Engine...</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="loading-bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN MENU -->
+  <section id="menu-screen" class="overlay">
+    <div class="menu-panel glass-panel">
+      <div class="menu-top-bar">
+        <div class="stat-pill">
+          <span class="label">HIGH SCORE</span>
+          <span class="value" id="menu-highscore">0</span>
+        </div>
+        <div class="audio-toggles">
+          <button id="btn-menu-music" class="icon-btn" title="Toggle Music" aria-label="Toggle Music">🎵</button>
+          <button id="btn-menu-sfx" class="icon-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">🔊</button>
+        </div>
+      </div>
+
+      <div class="brand-header">
+        <div class="brand-badge">SKYLINE PARKOUR RACING</div>
+        <h1 class="game-title">ROOFTOP <span>SPRINT</span></h1>
+        <p class="tagline">Dash across neon skyscrapers, leap the abyss, outrun the city.</p>
+      </div>
+
+      <div class="selector-group">
+        <span class="selector-label">DIFFICULTY</span>
+        <div class="pill-row" id="difficulty-selector">
+          <button class="pill-btn" data-difficulty="easy">ROOKIE</button>
+          <button class="pill-btn active" data-difficulty="medium">RUNNER</button>
+          <button class="pill-btn" data-difficulty="hard">OVERDRIVE</button>
+        </div>
+      </div>
+
+      <div class="selector-group">
+        <span class="selector-label">ROOFTOP ENVIRONMENT</span>
+        <div class="pill-row" id="env-selector">
+          <button class="pill-btn active" data-env="auto">AUTO CYCLE</button>
+          <button class="pill-btn" data-env="neon">NEON DISTRICT</button>
+          <button class="pill-btn" data-env="quantum">QUANTUM PLAZA</button>
+          <button class="pill-btn" data-env="apex">APEX SPIRE</button>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-start" class="primary-btn">
+          <span>START SPRINT</span>
+          <span class="btn-arrow">▶</span>
+        </button>
+        <div class="secondary-row">
+          <button id="btn-instructions" class="secondary-btn">HOW TO PLAY</button>
+          <button id="btn-toggle-touch-menu" class="secondary-btn">TOUCH PAD: <span id="touch-mode-label">AUTO</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTRUCTIONS MODAL -->
+  <section id="instructions-modal" class="overlay">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h2>RUNNER BRIEFING</h2>
+        <button id="btn-close-instructions" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="instructions-grid">
+        <div class="info-block">
+          <h3>DESKTOP CONTROLS</h3>
+          <ul>
+            <li><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> — Switch Lanes</li>
+            <li><kbd>Space</kbd> / <kbd>↑</kbd> / <kbd>W</kbd> — Parkour Jump</li>
+            <li><kbd>↓</kbd> / <kbd>S</kbd> — Power Slide (or Fast-Fall in air)</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> — Pause Game</li>
+          </ul>
+        </div>
+        <div class="info-block">
+          <h3>MOBILE CONTROLS</h3>
+          <ul>
+            <li><strong>Swipe Left / Right</strong> — Switch Lanes</li>
+            <li><strong>Swipe Up</strong> — Jump over Gaps & Barriers</li>
+            <li><strong>Swipe Down</strong> — Slide under Overhead Gates</li>
+            <li><strong>On-Screen Buttons</strong> — Optional Touch Pad</li>
+          </ul>
+        </div>
+      </div>
+      <div class="powerups-legend">
+        <h3>POWER-UPS & HAZARDS</h3>
+        <div class="legend-grid">
+          <div class="legend-item boost">
+            <span class="dot"></span>
+            <div><strong>SPEED BOOST</strong><br/>Hyper-sprint & smash barriers</div>
+          </div>
+          <div class="legend-item magnet">
+            <span class="dot"></span>
+            <div><strong>COIN MAGNET</strong><br/>Pulls coins across all lanes</div>
+          </div>
+          <div class="legend-item shield">
+            <span class="dot"></span>
+            <div><strong>ENERGY SHIELD</strong><br/>Absorbs 1 obstacle impact</div>
+          </div>
+        </div>
+      </div>
+      <button id="btn-instructions-play" class="primary-btn full-width">GOT IT — LET'S RUN</button>
+    </div>
+  </section>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-card score-card">
+          <div class="hud-label">SCORE</div>
+          <div class="hud-value" id="hud-score">0</div>
+          <div class="hud-sub">
+            <span>DIST <strong id="hud-distance">0m</strong></span>
+            <span>BEST <strong id="hud-highscore">0</strong></span>
+          </div>
+        </div>
+        <div id="new-best-badge" class="new-best-pill hidden">★ NEW HIGH SCORE!</div>
+      </div>
+
+      <div class="hud-center">
+        <div class="zone-pill">
+          <span id="hud-zone">NEON DISTRICT</span>
+          <span class="sep">•</span>
+          <span id="hud-speed">1.0x</span>
+        </div>
+        <div id="hud-banner" class="hud-banner hidden"></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-card coin-card">
+          <span class="coin-icon">◈</span>
+          <span id="hud-coins">0</span>
+        </div>
+        <button id="btn-hud-music" class="hud-icon-btn" title="Toggle Music" aria-label="Toggle Music">🎵</button>
+        <button id="btn-hud-sfx" class="hud-icon-btn" title="Toggle SFX" aria-label="Toggle Sound Effects">🔊</button>
+        <button id="btn-pause" class="hud-icon-btn pause-btn" title="Pause" aria-label="Pause Game">⏸</button>
+      </div>
+    </div>
+
+    <div class="powerup-stack" id="powerup-stack">
+      <div class="powerup-bar boost hidden" id="pu-boost">
+        <span class="pu-name">⚡ BOOST</span>
+        <div class="pu-track"><div class="pu-fill" id="pu-boost-fill"></div></div>
+        <span class="pu-time" id="pu-boost-time">0.0s</span>
+      </div>
+      <div class="powerup-bar magnet hidden" id="pu-magnet">
+        <span class="pu-name">🧲 MAGNET</span>
+        <div class="pu-track"><div class="pu-fill" id="pu-magnet-fill"></div></div>
+        <span class="pu-time" id="pu-magnet-time">0.0s</span>
+      </div>
+      <div class="powerup-bar shield hidden" id="pu-shield">
+        <span class="pu-name">🛡 SHIELD</span>
+        <div class="pu-track"><div class="pu-fill" id="pu-shield-fill"></div></div>
+        <span class="pu-time" id="pu-shield-time">0.0s</span>
+      </div>
+    </div>
+
+    <!-- TOUCH-FRIENDLY ON-SCREEN CONTROLS -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-group">
+        <button id="touch-left" class="touch-btn" aria-label="Move Left">◀</button>
+        <button id="touch-right" class="touch-btn" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-group">
+        <button id="touch-slide" class="touch-btn action-slide" aria-label="Slide">SLIDE ▼</button>
+        <button id="touch-jump" class="touch-btn action-jump" aria-label="Jump">JUMP ▲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <section id="pause-screen" class="overlay">
+    <div class="modal-card glass-panel compact">
+      <div class="brand-badge">RUN SUSPENDED</div>
+      <h2 class="modal-title">PAUSED</h2>
+      <div class="pause-stats">
+        <div><span>SCORE</span><strong id="pause-score">0</strong></div>
+        <div><span>DISTANCE</span><strong id="pause-distance">0m</strong></div>
+        <div><span>COINS</span><strong id="pause-coins">0</strong></div>
+      </div>
+      <div class="stack-actions">
+        <button id="btn-resume" class="primary-btn full-width">RESUME SPRINT</button>
+        <button id="btn-pause-restart" class="secondary-btn full-width">RESTART RUN</button>
+        <button id="btn-pause-menu" class="secondary-btn full-width">MAIN MENU</button>
+      </div>
+      <div class="audio-row">
+        <button id="btn-pause-music" class="secondary-btn">MUSIC: ON</button>
+        <button id="btn-pause-sfx" class="secondary-btn">SFX: ON</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER OVERLAY -->
+  <section id="gameover-screen" class="overlay">
+    <div class="modal-card glass-panel compact">
+      <div class="death-reason" id="gameover-reason">ROOFTOP COLLISION</div>
+      <h2 class="modal-title">RUN ENDED</h2>
+      <div id="gameover-newbest" class="new-best-banner hidden">★ NEW HIGH SCORE RECORD! ★</div>
+
+      <div class="results-grid">
+        <div class="result-box highlight">
+          <span class="res-label">FINAL SCORE</span>
+          <span class="res-value" id="go-score">0</span>
+        </div>
+        <div class="result-box">
+          <span class="res-label">HIGH SCORE</span>
+          <span class="res-value" id="go-highscore">0</span>
+        </div>
+        <div class="result-box">
+          <span class="res-label">DISTANCE</span>
+          <span class="res-value" id="go-distance">0m</span>
+        </div>
+        <div class="result-box">
+          <span class="res-label">COINS</span>
+          <span class="res-value gold" id="go-coins">0</span>
+        </div>
+      </div>
+
+      <div class="stack-actions">
+        <button id="btn-restart" class="primary-btn full-width">PLAY AGAIN ↻</button>
+        <button id="btn-gameover-menu" class="secondary-btn full-width">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
